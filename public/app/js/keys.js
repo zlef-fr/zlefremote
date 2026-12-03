@@ -3,8 +3,9 @@
 // (/r/) when it is opened on a computer, so both forward the same keys.
 //
 // Three shapes of key:
-//  - printable, no Ctrl/Alt/Meta: the browser already composed the character
-//    (layout, dead keys, AltGr) → the caller sends it as TEXT;
+//  - printable (no Ctrl/Alt/Meta, or AltGr, which Windows reports as
+//    Ctrl+Alt): the browser already composed the character (layout, dead
+//    keys, AltGr) → the caller sends it as TEXT;
 //  - named (Escape, Tab, F1…, arrows, numpad…): a key event;
 //  - a chord (Ctrl/Alt/Meta + anything): a key event whose name must survive
 //    the modifiers. Ctrl+Shift+T reports key 'T', Ctrl+Shift+1 reports '!' on
@@ -65,12 +66,22 @@ const ZRKeys = (() => {
     return physical(e);
   }
 
+  // On a Mac, Option composes characters too, but Option+letter is also how a
+  // Mac user reaches the other computer's Alt shortcuts: it stays a chord.
+  const MAC = /Mac|iPhone|iPad/i.test(
+    (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+
   function isPrintable(e) {
     if (!e.key || e.key.length !== 1) return false;
     if (e.metaKey) return false;
-    // AltGr reports as Ctrl+Alt on Windows, yet it composes a real character
     if (e.getModifierState && e.getModifierState('AltGraph')) return true;
-    return !e.ctrlKey && !e.altKey;
+    if (!e.ctrlKey && !e.altKey) return true;
+    // Windows: AltGr IS Ctrl+Alt, and Chromium does not always flag AltGraph
+    // (it depends on the version, and Keyboard Lock's hook loses it), so AltGr+à
+    // arrives as Ctrl+Alt+'@'. Windows itself treats Ctrl+Alt+key as AltGr+key,
+    // so a symbol composed under Ctrl+Alt is a character. Letters, digits and
+    // Space keep their shortcut meaning (Ctrl+Alt+T, Ctrl+Alt+Space).
+    return !MAC && e.ctrlKey && e.altKey && e.key.charCodeAt(0) > 32 && !/^[a-z0-9]$/i.test(e.key);
   }
 
   function isModifier(k) {

@@ -40,6 +40,9 @@ const ZRDeskI18n = (() => {
     help_blackout: 'black screen, until the next double tap',
     help_capture_auto: 'Taking control goes fullscreen so every key reaches the other computer: Escape, the Windows key, Alt+Tab, Ctrl+W. Ctrl+Esc brings you back.',
     help_capture_full: 'Full key capture is on: this tab receives every shortcut, including Ctrl+W and Alt+Tab.',
+    help_capture_withheld: 'Brave withholds full key capture (its fingerprinting protection). Escape, the Windows key, Alt+Tab and Ctrl+W stay on this computer until you allow it: Shields icon in the address bar, then turn fingerprinting protection off for this site. The chords above still send them.',
+    lock_refused: 'The browser refused to capture the pointer. Click the picture again.',
+    keys_withheld: 'Brave keeps Escape, Win and Alt+Tab here. Shields › turn fingerprinting protection off for this site to send them too.',
     help_capture_part: 'Your browser keeps some shortcuts for itself (Ctrl+W, Ctrl+T, Alt+Tab, Escape…). Go fullscreen in Chrome or Edge to capture them too — or use the chords above to send them.',
 
     raw_on: 'raw keyboard on — characters follow the other computer’s layout',
@@ -103,6 +106,9 @@ const ZRDeskI18n = (() => {
     help_blackout: 'écran noir, jusqu’au prochain double appui',
     help_capture_auto: 'Prendre la main passe en plein écran pour que chaque touche atteigne l’autre ordinateur : Échap, la touche Windows, Alt+Tab, Ctrl+W. Ctrl+Échap vous ramène.',
     help_capture_full: 'Capture clavier totale : cet onglet reçoit tous les raccourcis, y compris Ctrl+W et Alt+Tab.',
+    help_capture_withheld: 'Brave refuse la capture clavier totale (sa protection anti‑empreinte). Échap, la touche Windows, Alt+Tab et Ctrl+W restent sur cet ordinateur tant que vous ne l’autorisez pas : icône Shields dans la barre d’adresse, puis désactivez la protection contre l’empreinte numérique pour ce site. Les combinaisons ci‑dessus les envoient quand même.',
+    lock_refused: 'Le navigateur a refusé de capturer le pointeur. Cliquez de nouveau sur l’image.',
+    keys_withheld: 'Brave garde Échap, Win et Alt+Tab ici. Shields › désactivez la protection contre l’empreinte numérique pour ce site afin de les envoyer aussi.',
     help_capture_part: 'Votre navigateur garde certains raccourcis (Ctrl+W, Ctrl+T, Alt+Tab, Échap…). Passez en plein écran sur Chrome ou Edge pour les capturer aussi — ou utilisez les combinaisons ci-dessus pour les envoyer.',
 
     raw_on: 'clavier brut — les caractères suivent la disposition de l’autre ordinateur',

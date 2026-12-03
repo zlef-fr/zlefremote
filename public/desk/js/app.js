@@ -26,6 +26,7 @@
   let clipImgSeq = 0, clipImgLast = '', pasteWaiter = null;
   const clipAcks = new Map();   // image id → resolve(ack), see sendImage
   let pendingClick = null;
+  let braveHinted = false;
 
   // ── boot ──────────────────────────────────────────────────────────────────
   el.takeBtn.textContent = t('take');
@@ -169,6 +170,8 @@
         if (pendingClick) { ZRDeskInput.warpFromClient(pendingClick.x, pendingClick.y); pendingClick = null; }
         paintTakeover();
         toast(t('taken'));
+        // Brave: say once why Escape / Win / Alt+Tab stay local, and the fix
+        if (ZRDeskInput.keysWithheld() && !braveHinted) { braveHinted = true; toast(t('keys_withheld'), 'warn', 9000); }
         break;
       case 'ungrab':
         el.body.classList.remove('driving', 'peek');
@@ -210,7 +213,11 @@
       case 'help': el.help.hidden = false; buildHelp(); break;
       case 'quit': quit(); break;
       case 'capture': buildHelp(); break;
-      case 'lockfail': toast('pointer lock refused', 'bad'); break;
+      // a refused unadjustedMovement request fires this too, then the plain
+      // retry succeeds: only complain if the pointer really stayed free
+      case 'lockfail':
+        setTimeout(() => { if (!document.pointerLockElement) toast(t('lock_refused'), 'bad'); }, 400);
+        break;
     }
   }
 
@@ -482,7 +489,8 @@
       return li;
     }));
     el.helpCapture.textContent = ZRDeskInput.keyboardLocked() ? t('help_capture_full')
-      : ZRDeskInput.canLockKeys() ? t('help_capture_auto') : t('help_capture_part');
+      : ZRDeskInput.canLockKeys() ? t('help_capture_auto')
+      : ZRDeskInput.keysWithheld() ? t('help_capture_withheld') : t('help_capture_part');
   }
 
   // ── toasts ────────────────────────────────────────────────────────────────
@@ -508,12 +516,12 @@
     };
   }
 
-  function toast(msg, kind) {
+  function toast(msg, kind, ms) {
     const n = document.createElement('div');
     n.className = 'toast' + (kind ? ' ' + kind : '');
     n.textContent = msg;
     el.toasts.appendChild(n);
-    setTimeout(() => { n.classList.add('out'); setTimeout(() => n.remove(), 300); }, 2600);
+    setTimeout(() => { n.classList.add('out'); setTimeout(() => n.remove(), 300); }, ms || 2600);
     while (el.toasts.children.length > 4) el.toasts.firstChild.remove();
   }
 })();

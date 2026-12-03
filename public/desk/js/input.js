@@ -16,9 +16,11 @@
 // control, double tap = black the screen out until the next double tap, and
 // its chords drive this page. Ctrl+Esc always gives control back.
 //
-// Taking control in Chromium also goes fullscreen, because that is the only
-// state in which the Keyboard Lock API works — and without it the browser and
-// the OS keep Escape, the Windows key, Alt+Tab and Ctrl+W for themselves.
+// Taking control also goes fullscreen, in every browser. In Chromium that is
+// the only state in which the Keyboard Lock API works; without it the browser
+// and the OS keep Escape, the Windows key, Alt+Tab and Ctrl+W for themselves.
+// Brave hides the API behind its fingerprinting protection (navigator.keyboard
+// is null), and gating fullscreen on the API left Brave windowed for nothing.
 const ZRDeskInput = (() => {
   let stage = null, send = () => {}, view = null, onAction = () => {}, onPaste = null;
   let driving = false, keyHold = false, raw = false;
@@ -37,6 +39,9 @@ const ZRDeskInput = (() => {
   const BUTTONS = { 0: 'left', 1: 'middle', 2: 'right' };
   const DOUBLE_TAP_MS = 320;
   const canLockKeys = !!(navigator.keyboard && navigator.keyboard.lock);
+  // the API exists but the browser withholds it (Brave Shields: fingerprinting)
+  const keysWithheld = 'keyboard' in navigator && !navigator.keyboard;
+  const canFull = !!document.fullscreenEnabled;
 
   function config(opts) {
     stage = opts.stage;
@@ -61,7 +66,7 @@ const ZRDeskInput = (() => {
   // ── taking / giving back control ──────────────────────────────────────────
   function take() {
     if (!stage || blackout) return;
-    wantFull = canLockKeys && !document.fullscreenElement;
+    wantFull = canFull && !document.fullscreenElement;
     // unadjustedMovement asks for raw device deltas (no OS pointer acceleration)
     // so a flick here matches a flick over there; older browsers ignore it.
     const req = stage.requestPointerLock({ unadjustedMovement: true });
@@ -125,7 +130,7 @@ const ZRDeskInput = (() => {
       blackout = true;
       release();
       // a black window is not a black screen
-      if (canLockKeys && !document.fullscreenElement) {
+      if (canFull && !document.fullscreenElement) {
         autoFull = true;
         document.documentElement.requestFullscreen().catch(() => { autoFull = false; });
       }
@@ -397,6 +402,7 @@ const ZRDeskInput = (() => {
     raw: () => raw,
     keyboardLocked: () => keyboardLocked,
     canLockKeys: () => canLockKeys,
+    keysWithheld: () => keysWithheld,
     blackedOut: () => blackout,
     // place the pointer where the user clicked before control was taken
     warpFromClient(clientX, clientY) {
