@@ -1,7 +1,7 @@
 # Maintainer: ZlefRemote <hello@zlef.fr>
 pkgname=zlefremote-xfce-plugin
 pkgver=1.1.0
-pkgrel=17
+pkgrel=18
 pkgdesc="Start a ZlefRemote session and show the pairing QR straight from the Xfce panel — phone as wireless trackpad & keyboard"
 arch=('x86_64')
 url="https://remote.zlef.fr"
@@ -10,7 +10,7 @@ depends=('gtk3' 'xfce4-panel')
 makedepends=('gcc' 'make' 'pkgconf')
 options=('!debug')
 source=("$pkgname-$pkgver.tar.gz::https://remote.zlef.fr/download/zlefremote-xfce-plugin.tar.gz")
-sha256sums=('f6c7db2bb1a510dbf2af7c70009a0864a1292de3a6b336623f675a5931ecc681')
+sha256sums=('102fa45f1b0e1713f301b82c9e944a4eb6e8e0f1719ffc6598b039c5ec41d88b')
 
 build() {
   cd "$srcdir/zlefremote-xfce-plugin"
