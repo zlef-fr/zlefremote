@@ -52,6 +52,21 @@ static KeySym zr_legacy(unsigned int cp) {
 	return NoSymbol;
 }
 
+// The key that carries a modifier keysym, preferring a key that physically
+// exists. evdev keymaps bind ISO_Level3_Shift TWICE: <LVL3> (keycode 92) is a
+// virtual key with no switch behind it, <RALT> (108) is the real AltGr — and
+// XKeysymToKeycode returns the lowest, 92. X apps don't care (both set Mod5),
+// but anything that reads PHYSICAL keys does: RustDesk's map mode, VNC/RDP
+// clients, VMs and games translate 92 to nothing and receive a bare "à"
+// instead of "@". Same story for Mode_switch on <MDSW> (203).
+static KeyCode zr_modkey(Display *dpy, KeySym *km, int min_kc, int max_kc, int per, KeySym sym) {
+	const int RALT = 108, LVL3 = 92, MDSW = 203;   // evdev + 8
+	if (RALT >= min_kc && RALT <= max_kc && km[(RALT - min_kc) * per] == sym) return (KeyCode)RALT;
+	for (int kc = min_kc; kc <= max_kc; kc++)
+		if (kc != LVL3 && kc != MDSW && km[(kc - min_kc) * per] == sym) return (KeyCode)kc;
+	return XKeysymToKeycode(dpy, sym);
+}
+
 // Column → modifier convention of the core keymap (what xmodmap -pke shows):
 //   col 0: none          col 1: Shift
 //   col 2: Mode_switch   col 3: Shift+Mode_switch   (group 2)
@@ -103,9 +118,9 @@ static void zr_type_runes(unsigned int *cps, int n) {
 	if (!km || per <= 0) { if (km) XFree(km); XCloseDisplay(dpy); return; }
 
 	KeyCode kc_shift = XKeysymToKeycode(dpy, XK_Shift_L);
-	KeyCode kc_altgr = XKeysymToKeycode(dpy, XK_ISO_Level3_Shift);
-	if (!kc_altgr) kc_altgr = XKeysymToKeycode(dpy, XK_Mode_switch);
-	KeyCode kc_mode = XKeysymToKeycode(dpy, XK_Mode_switch);
+	KeyCode kc_altgr = zr_modkey(dpy, km, min_kc, max_kc, per, XK_ISO_Level3_Shift);
+	if (!kc_altgr) kc_altgr = zr_modkey(dpy, km, min_kc, max_kc, per, XK_Mode_switch);
+	KeyCode kc_mode = zr_modkey(dpy, km, min_kc, max_kc, per, XK_Mode_switch);
 
 	// Spare keycode for glyphs the layout doesn't have: one with no keysym
 	// bound at any level. Scan from the top (the usual unused range).
